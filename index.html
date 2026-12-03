@@ -654,7 +654,7 @@ footer{border-top:1px solid var(--line);margin-top:30px}
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
 fetch('datos.json').then(function(r){return r.json()}).then(function(__C){
 "use strict";
-var D={generado:'2026-11-25',contratos:__C}, C=D.contratos;
+var D={generado:'2026-12-03',contratos:__C}, C=D.contratos;
 var MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 var $=function(id){return document.getElementById(id)};
 function el(t,a,k){var e=document.createElement(t);if(a)for(var x in a){if(x==='text')e.textContent=a[x];else if(x==='html')e.innerHTML=a[x];else if(x==='cls')e.className=a[x];else e.setAttribute(x,a[x])}(k||[]).forEach(function(c){if(c)e.appendChild(typeof c==='string'?document.createTextNode(c):c)});return e}
@@ -1124,16 +1124,16 @@ function lcFecha(T,L,hoy){
 var LC_ENT=[
   [/wi\s?z\s?ink/g,'WiZink'],[/citi\s?bank|\bciti\b/g,'Citibank (hoy WiZink)'],[/popular[\s\-]?e\b|bancopopular[\s\-]?e\b/g,'Banco Popular-e (hoy WiZink)'],[/barclay/g,'Barclaycard'],
   [/caixabank\s+(payments|consumer)|finconsum/g,'CaixaBank Payments & Consumer'],[/caixabank|la\s+caixa\b/g,'CaixaBank'],
-  [/cetelem|bnp\s+paribas/g,'BNP Paribas Personal Finance (Cetelem)'],[/cofidis/g,'Cofidis'],[/carrefour/g,'Servicios Financieros Carrefour'],
-  [/santander\s+consumer/g,'Santander Consumer Finance'],[/open\s?bank/g,'Open Bank'],[/santander/g,'Banco Santander'],[/banco\s+popular/g,'Banco Popular (hoy Santander)'],
+  [/cetelem|bnp\s+paribas/g,'BNP Paribas Personal Finance (Cetelem)'],[/cofidis/g,'Cofidis'],[/carrefour/g,'Servicios Financieros Carrefour'],[/corte\s+ingles/g,'Financiera El Corte Inglés'],
+  [/santander\s+consumer/g,'Santander Consumer Finance'],[/open\s?bank/g,'Openbank'],[/santander/g,'Banco Santander'],[/banco\s+popular/g,'Banco Popular (hoy Santander)'],
   [/bankinter/g,'Bankinter'],[/\boney\b/g,'Oney'],[/\bbbva\b|bilbao\s+vizcaya/g,'BBVA'],
-  [/dineo/g,'Dineo'],[/4\s?finance|vivus/g,'4Finance Spain Financial Services'],[/global\s+kapital|mykredit/g,'Global Kapital Group Spain'],[/wenance|\bwelp\b/g,'Wenance Lending De España'],
-  [/\bnbq\b|quebueno/g,'Nbq Fund One'],[/prescriptor\s+y\s+medios|evo\s?finance/g,'Servicios Prescriptor Y Medios De Pago'],[/evo\s+banco/g,'EVO Banco'],
-  [/moneyman|id\s+finance/g,'Moneyman (ID Finance)'],[/ibercredito/g,'Ibercredito Rapido'],[/pepper/g,'Pepper Finance Corporation'],[/twinero/g,'Twinero'],[/celeris/g,'Celeris'],
-  [/bulnes/g,'Bulnes Capital'],[/avant\s?card/g,'Avantcard'],[/\bmbna\b/g,'Mbna'],[/sabadell/g,'Banco Sabadell'],[/unicaja/g,'Unicaja'],[/\bing\s+(bank|direct)/g,'ING'],
-  [/volkswagen/g,'Volkswagen Bank'],[/psa\s+financ/g,'Psa Financial Services Spain'],[/deutsche\s+bank/g,'Deutsche Bank'],[/capital\s+one/g,'Capital One'],[/american\s+express/g,'American Express Europe'],
-  [/accordfin/g,'Accordfin España'],[/kreditech/g,'Kreditech Spain'],[/bondora/g,'Bondora As']];
-var LC_MICRO={'Dineo':1,'4Finance Spain Financial Services':1,'Global Kapital Group Spain':1,'Wenance Lending De España':1,'Nbq Fund One':1,'Moneyman (ID Finance)':1,'Ibercredito Rapido':1,'Twinero':1,'Celeris':1,'Bulnes Capital':1,'Kreditech Spain':1,'Bondora As':1};
+  [/dineo/g,'Dineo'],[/4\s?finance|vivus/g,'4Finance Spain Financial Services'],[/global\s+kapital|mykredit/g,'Global Kapital Group Spain'],[/wenance|\bwelp\b/g,'Wenance Lending de España'],
+  [/\bnbq\b|quebueno/g,'NBQ Fund One'],[/prescriptor\s+y\s+medios|evo\s?finance/g,'Servicios Prescriptor y Medios de Pago (antes Evofinance)'],[/evo\s+banco/g,'Servicios Prescriptor y Medios de Pago (antes Evofinance)'],
+  [/moneyman|id\s+finance/g,'Moneyman (ID Finance)'],[/ibercredito/g,'Ibercrédito Rápido'],[/pepper/g,'Pepper Finance Corporation'],[/twinero/g,'Twinero'],[/celeris/g,'Celeris'],
+  [/bulnes/g,'Bulnes Capital'],[/avant\s?card/g,'Avantcard'],[/\bmbna\b/g,'MBNA'],[/sabadell/g,'Banco Sabadell'],[/unicaja/g,'Unicaja'],[/\bing\s+(bank|direct)/g,'ING'],
+  [/volkswagen/g,'Volkswagen Bank'],[/psa\s+financ/g,'PSA Financial Services Spain'],[/deutsche\s+bank/g,'Deutsche Bank'],[/capital\s+one/g,'Capital One'],[/american\s+express/g,'American Express Europe'],
+  [/accordfin/g,'Accordfin España'],[/kreditech/g,'Kreditech Spain'],[/bondora/g,'Bondora']];
+var LC_MICRO={'Dineo':1,'4Finance Spain Financial Services':1,'Global Kapital Group Spain':1,'Wenance Lending de España':1,'NBQ Fund One':1,'Moneyman (ID Finance)':1,'Ibercrédito Rápido':1,'Twinero':1,'Celeris':1,'Bulnes Capital':1,'Kreditech Spain':1,'Bondora':1};
 function lcEntidad(T,L,validas){
   var W=L,P={},orden=[];
   LC_ENT.forEach(function(e){if(validas&&!validas[e[1]])return;var re=e[0],m;re.lastIndex=0;
