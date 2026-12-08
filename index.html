@@ -83,6 +83,14 @@ main{max-width:1180px;margin:0 auto;padding:26px 28px 40px}
 .subtab.on{color:var(--brand-ink);border-bottom-color:var(--oxblood)}
 .subtab .stcount{font-family:var(--mono);font-size:12px;color:var(--ink3);margin-left:6px}
 .subtab.on .stcount{color:var(--oxblood)}
+.tribsel{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:-6px 0 16px;font:500 13px/1.3 var(--sans);color:var(--ink3)}
+.tribsel[hidden]{display:none}
+.tribsel .tl{margin-right:2px}
+.tribsel button{border:1px solid var(--line2);background:var(--card);color:var(--ink2);font:600 13px/1.2 var(--sans);
+  padding:5px 12px;border-radius:999px;cursor:pointer}
+.tribsel button:hover{color:var(--ink);border-color:var(--ink3)}
+.tribsel button.on{background:var(--brand-ink);border-color:var(--brand-ink);color:#fff}
+.tribsel .tn{font-size:12px}
 
 /* ---------- Two-column working layout ---------- */
 .work{display:grid;grid-template-columns:340px 1fr;gap:34px;align-items:start}
@@ -419,7 +427,7 @@ footer{border-top:1px solid var(--line);margin-top:30px}
       <div>
         <p class="kicker">Qué se ha resuelto ya · para jueces y magistrados</p>
         <h1>Usura <em>y</em> transparencia</h1>
-        <p class="scope">Jurisprudencia de la <b>Audiencia Provincial de Madrid</b> y del <b>Tribunal Supremo</b> sobre revolving, micropréstamos y cláusulas abusivas.</p>
+        <p class="scope" id="scope_txt">Jurisprudencia de la <b>Audiencia Provincial de Madrid</b> y del <b>Tribunal Supremo</b> sobre revolving, micropréstamos y cláusulas abusivas.</p>
       </div>
     </div>
     <dl class="mast-stats" id="dateline"></dl>
@@ -446,6 +454,13 @@ footer{border-top:1px solid var(--line);margin-top:30px}
   <button class="subtab" data-prod="microcredito" type="button">Micropréstamos<span class="stcount" id="st_mic"></span></button>
   <button class="subtab" data-prod="otros" type="button">Otras cláusulas<span class="stcount" id="st_otr"></span></button>
 </nav>
+<div class="tribsel" id="tribsel" role="group" aria-label="Audiencia Provincial" hidden>
+  <span class="tl">Audiencia Provincial:</span>
+  <button type="button" data-t="Madrid" aria-pressed="false">Madrid</button>
+  <button type="button" data-t="Barcelona" aria-pressed="false">Barcelona</button>
+  <button type="button" data-t="todas" aria-pressed="false">Ambas</button>
+  <span class="tn">El Tribunal Supremo se incluye siempre.</span>
+</div>
 <section class="hero" aria-label="Consulta rápida">
   <div class="hero-q">
     <label class="big sel ent"><span>Entidad</span><select id="ent" form="f"></select></label>
@@ -505,7 +520,7 @@ footer{border-top:1px solid var(--line);margin-top:30px}
 
   <div>
   <section id="out" aria-live="polite">
-    <p class="empty">Indique arriba la <b>entidad</b>, el <b>año del contrato</b> y la <b>TAE</b>: verá al momento si ya se ha resuelto sobre ese contrato y en qué sentido. Con <b>Buscar resoluciones</b> se abren las fichas, con los pasajes literales del <b>Tribunal Supremo</b> y de la <b>Audiencia Provincial de Madrid</b>.</p>
+    <p class="empty">Indique arriba la <b>entidad</b>, el <b>año del contrato</b> y la <b>TAE</b>: verá al momento si ya se ha resuelto sobre ese contrato y en qué sentido. Con <b>Buscar resoluciones</b> se abren las fichas, con los pasajes literales del <b>Tribunal Supremo</b> y de <span id="aud_txt">la <b>Audiencia Provincial de Madrid</b></span>.</p>
   </section>
   </div>
 </div>
@@ -627,7 +642,7 @@ footer{border-top:1px solid var(--line);margin-top:30px}
 
   <h2>En qué se basa</h2>
   <div class="stats" id="m_stats"></div>
-  <p>Principalmente, en las sentencias de la <b>Sección 25.ª bis de la Audiencia Provincial de Madrid</b> (sección especializada en condiciones generales de la contratación de entidades financieras) y en la jurisprudencia del <b>Tribunal Supremo</b>, que se muestra siempre primero. Otras Audiencias pueden seguir criterios distintos.</p>
+  <p id="m_fuentes">Principalmente, en las sentencias de la <b>Sección 25.ª bis de la Audiencia Provincial de Madrid</b> (sección especializada en condiciones generales de la contratación de entidades financieras) y en la jurisprudencia del <b>Tribunal Supremo</b>, que se muestra siempre primero. Otras Audiencias pueden seguir criterios distintos.</p>
   <p>Se han excluido los productos hipotecarios (cláusula suelo, multidivisa, IRPH) por ser competencia de los juzgados especializados en condiciones generales de la contratación. Esa parte también existe: si le interesa, puede pedirla escribiendo al desarrollador (<a href="mailto:julio.ruiz@poderjudicial.es">julio.ruiz@poderjudicial.es</a>).</p>
 
   <h2>Cómo leerla</h2>
@@ -654,7 +669,18 @@ footer{border-top:1px solid var(--line);margin-top:30px}
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
 fetch('datos.json').then(function(r){return r.json()}).then(function(__C){
 "use strict";
-var D={generado:'2026-12-03',contratos:__C}, C=D.contratos;
+var D={generado:'2026-12-08',contratos:__C}, TODOS=D.contratos, C=TODOS;
+/* Audiencia elegida: Madrid (por defecto), Barcelona o ambas. El Tribunal Supremo se muestra siempre.
+   La elección se recuerda en este dispositivo (localStorage); no se envía a ningún sitio. */
+function sedeDe(c){return c.org==='TS'?null:(c.sede||'Madrid')}
+var HAY_BCN=TODOS.some(function(c){return sedeDe(c)==='Barcelona'});
+var TRIB=(function(){var t=null;try{t=localStorage.getItem('ut_trib')}catch(e){}return (t==='Madrid'||t==='Barcelona'||t==='todas')?t:'Madrid'})();
+if(!HAY_BCN)TRIB='Madrid';
+function enTrib(c){return c.org==='TS'||TRIB==='todas'||sedeDe(c)===TRIB}
+C=TODOS.filter(enTrib);
+var RECONTAR=function(){};
+/* Cómo se nombra la Audiencia en los textos, según la elección. */
+function audNombre(){return TRIB==='Barcelona'?'la Audiencia Provincial de Barcelona':(TRIB==='todas'&&HAY_BCN?'las Audiencias Provinciales de Madrid y Barcelona':'la Audiencia Provincial de Madrid')}
 var MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 var $=function(id){return document.getElementById(id)};
 function el(t,a,k){var e=document.createElement(t);if(a)for(var x in a){if(x==='text')e.textContent=a[x];else if(x==='html')e.innerHTML=a[x];else if(x==='cls')e.className=a[x];else e.setAttribute(x,a[x])}(k||[]).forEach(function(c){if(c)e.appendChild(typeof c==='string'?document.createTextNode(c):c)});return e}
@@ -664,8 +690,9 @@ function fmt(n){return n==null?'—':String(n).replace('.',',')+' %'}
 function ym(s){var m=/^(\d{4})(?:-(\d{2}))?/.exec(s||'');return m?{a:+m[1],m:m[2]?+m[2]:null}:null}
 function fecha(s){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?(+m[3])+'/'+(+m[2])+'/'+m[1]:(s||'—')}
 function fechaLarga(s){var m=/^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(s||'');if(!m)return s||'';var a=m[1],mes=MESES[(+m[2])-1]||'';if(m[3])return (+m[3])+' de '+mes+' de '+a;return (mes?mes+' de ':'')+a}
-function trib(c){return c.org==='TS'?'Tribunal Supremo':(c.bis?'Audiencia Provincial de Madrid, Sección 25.ª bis':(c.bis===false?'Audiencia Provincial de Madrid':'Audiencia Provincial de Madrid'))}
-function tribCorto(c){return c.org==='TS'?'Tribunal Supremo':(c.bis?'AP Madrid · 25.ª bis':'AP Madrid')}
+function secTxt(c){return c.bis?'25.ª bis':(c.sec?(/^\d+$/.test(c.sec)?c.sec+'.ª':c.sec):'')}
+function trib(c){if(c.org==='TS')return 'Tribunal Supremo';var s=secTxt(c);return 'Audiencia Provincial de '+sedeDe(c)+(s?', Sección '+s:'')}
+function tribCorto(c){if(c.org==='TS')return 'Tribunal Supremo';var s=secTxt(c);return 'AP '+sedeDe(c)+(c.bis?' · 25.ª bis':(HAY_BCN&&s?' · Secc. '+s:''))}
 function citaSala(c,fd){return '— '+trib(c)+', sentencia de '+fechaLarga(c.fs)+'. ROJ '+c.roj+' · '+(c.ecli||'—')+(fd?' · '+fd:'')}
 
 var TXT={allanamiento_consumidor:['Usura: allanamiento del consumidor','am'],usurario:['Usura: sí','si'],no_usurario:['Usura: no','no'],allanamiento:['Usura: allanamiento','am'],no_resuelto:['Usura: no resuelta','']};
@@ -675,7 +702,7 @@ function defLabel(d){if(DEF[d])return DEF[d];return d.replace(/^otro:/,'').repla
 
 /* ============ SHARED SELECTION STATE ============ */
 var SEL={}; // id -> true
-function selList(){var a=C.filter(function(c){return SEL[c.id]});a.sort(function(x,y){var tx=x.org==='TS'?1:0,ty=y.org==='TS'?1:0;return (ty-tx)||((y.fs||'')<(x.fs||'')?-1:1)});return a}
+function selList(){var a=TODOS.filter(function(c){return SEL[c.id]});a.sort(function(x,y){var tx=x.org==='TS'?1:0,ty=y.org==='TS'?1:0;return (ty-tx)||((y.fs||'')<(x.fs||'')?-1:1)});return a}
 function selN(){return Object.keys(SEL).length}
 function toggleSel(c,on){if(on)SEL[c.id]=(lastQuery&&lastQuery.cla&&lastQuery.cla!=='interes')?lastQuery.cla:true;else delete SEL[c.id];updateSelUI()}
 function updateSelUI(){
@@ -704,9 +731,12 @@ $('selbar_b').addEventListener('click',function(){setMode('redactar')});
 
 /* ============ FORM SETUP ============ */
 ['mes','smes'].forEach(function(id){MESES.forEach(function(m,i){$(id).appendChild(el('option',{value:i+1,text:m}))})});
+function llenarEntidades(){var antes=$('ent').value||'*';$('ent').textContent='';
 var ents={};C.forEach(function(c){ents[c.ent]=(ents[c.ent]||0)+1});
 $('ent').appendChild(el('option',{value:'*',text:'Cualquier entidad'}));var nwz=C.filter(function(c){return c.grupo==='WiZink'}).length;if(nwz)$('ent').appendChild(el('option',{value:'WZ',text:'Cartera WiZink completa ('+nwz+'): incluye Citibank, Banco Popular-e y Barclaycard'}));
 Object.keys(ents).sort(function(a,b){return ents[b]-ents[a]}).forEach(function(e){$('ent').appendChild(el('option',{value:e,text:e+' ('+ents[e]+')'}))});
+$('ent').value=antes;if($('ent').value!==antes)$('ent').value='*'}
+llenarEntidades();
 
 /* ============ SEARCH LOGIC ============ */
 function nivel(c,q){
@@ -828,7 +858,8 @@ function refModal(f,anio){
 }
 function decU(c){return !c.u_inst&&(c.usura==='usurario'||c.usura==='no_usurario')}
 function decT(c){return !c.t_inst&&(c.tr==='no_supera'||c.tr==='supera')}
-var REGLA=(function(){var ok=0,n=0;C.forEach(function(c){if(c.org==='TS'||fam(c.prod)!=='rev'||c.tae==null||!c.fa||!decU(c))return;var m=refModal('rev',c.fa);if(!m||!m.fiable)return;n++;if((c.tae>m.val+6.2?'usurario':'no_usurario')===c.usura)ok++});return {ok:ok,n:n,pct:n?(Math.round(ok/n*1000)/10):null}})();
+function calcRegla(){var ok=0,n=0;C.forEach(function(c){if(c.org==='TS'||fam(c.prod)!=='rev'||c.tae==null||!c.fa||!decU(c))return;var m=refModal('rev',c.fa);if(!m||!m.fiable)return;n++;if((c.tae>m.val+6.2?'usurario':'no_usurario')===c.usura)ok++});return {ok:ok,n:n,pct:n?(Math.round(ok/n*1000)/10):null}}
+var REGLA=calcRegla();
 function etiqueta(a,n){if(!n)return null;if(n<5)return ['Pocos precedentes','am'];return Math.max(a,n-a)/n>=0.85?['Criterio consolidado','ok']:['Resoluciones dispares','am']}
 function vrow(rows,q,html,et){VR.push({q:q,t:String(html).replace(/<small>[\s\S]*?<\/small>/g,'').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>'),e:et?et[0]:''});var r=el('div',{cls:'v-row'},[el('div',{cls:'q',text:q}),el('div',{cls:'a',html:html})]);if(et)r.appendChild(el('span',{cls:'pill '+et[1],text:et[0]}));rows.appendChild(r)}
 function avisar(c){
@@ -1050,7 +1081,7 @@ function compartir(){
   VR.filter(function(r){return r.q!=='Cálculo'}).forEach(function(r){if(y>yMax-96)return;g.fillStyle='#dcded7';g.fillRect(X,y,MW,2);y+=42;g.fillStyle='#878b90';g.font='600 22px '+SAN;g.fillText((r.q+(r.e?' · '+r.e:'')).toUpperCase(),X,y);y+=38;g.fillStyle='#17191d';g.font='400 28px '+SAN;y=wrap(r.t,X,y,MW,38,3)+2});
   var fy=H-212;g.fillStyle='#17191d';g.fillRect(X,fy,MW,2);
   g.font='400 24px '+SAN;g.fillStyle='#565a61';g.fillText('Desarrollada por Julio Ruiz Llario · magistrado AP Madrid (Sección 25.ª bis)',X,fy+54);
-  g.font='400 21px '+SAN;g.fillText('Basado en resoluciones del Tribunal Supremo y de la Audiencia Provincial de Madrid.',X,fy+92);
+  g.font='400 21px '+SAN;g.fillText('Basado en resoluciones del Tribunal Supremo y de '+audNombre()+'.',X,fy+92);
   g.fillText('Información orientativa: compruebe siempre la resolución en el CENDOJ.',X,fy+124);
   cv.toBlob(function(b){if(!b){toast('No se ha podido crear la imagen');return}entregar(b,'usura_transparencia_veredicto.png','image/png')},'image/png');
 }
@@ -1386,11 +1417,17 @@ var REF={
 };
 function lit(keys,src){keys=[].concat(keys);return '<div class="cite">'+keys.map(function(k){return '«'+esc(LIT[k])+'»'}).join(' […] ')+'<span class="src">— '+esc(src)+'</span></div>'}
 function litEn(k){return '«'+esc(LIT[k])+'»'}
+/* Quién resuelve en las citas de Audiencia: la 25 bis (en tercera persona, salvo que redacte ella),
+   la Audiencia de una sede, o las de Madrid y Barcelona si se mezclan. */
+function apSedes(ap){var o={};ap.forEach(function(c){o[sedeDe(c)]=1});return Object.keys(o)}
+function apVarias(ap){return apSedes(ap).length>1}
+function apSujeto(ap){if(ap.every(function(c){return c.bis}))return sec25();var s=apSedes(ap);
+  return s.length>1?'las Audiencias Provinciales de '+s.sort().reverse().join(' y '):'la Audiencia Provincial de '+s[0]}
 function citasDe(cl,pas,fd){
   if(!cl.length)return '';
   var ts=cl.filter(function(c){return c.org==='TS'}),ap=cl.filter(function(c){return c.org!=='TS'}),b='';
   if(ts.length)b+='<p>Así lo ha declarado el Tribunal Supremo:</p>'+citeBlocks(ts,pas,fd);
-  if(ap.length)b+='<p>'+(ts.length?'En el mismo sentido se ha pronunciado ':'Así lo ha resuelto ')+(ap.every(function(c){return c.bis})?sec25():'la Audiencia Provincial de Madrid')+' en casos equivalentes:</p>'+citeBlocks(ap,pas,fd);
+  if(ap.length)b+='<p>'+(ts.length?'En el mismo sentido se '+(apVarias(ap)?'han':'ha')+' pronunciado ':'Así lo '+(apVarias(ap)?'han':'ha')+' resuelto ')+apSujeto(ap)+' en casos equivalentes:</p>'+citeBlocks(ap,pas,fd);
   return b;
 }
 
@@ -1631,7 +1668,7 @@ function fdClausula(g){
   var ts=its.filter(function(x){return x.c.org==='TS'}),ap=its.filter(function(x){return x.c.org!=='TS'});
   function elegidas(){var r='';
     if(ts.length)r+='<p>Sobre esta cuestión se ha pronunciado el Tribunal Supremo:</p>'+bloque(ts);
-    if(ap.length)r+='<p>'+(ts.length?'En el mismo sentido, la':'Sobre esta cuestión se ha pronunciado la')+' Audiencia Provincial de Madrid:</p>'+bloque(ap);
+    if(ap.length){var apc=ap.map(function(x){return x.c}),suj=apSujeto(apc);r+='<p>'+(ts.length?'En el mismo sentido, '+suj:'Sobre esta cuestión se '+(apVarias(apc)?'han':'ha')+' pronunciado '+suj)+':</p>'+bloque(ap)}
     var resto=g.items.slice(4);if(resto.length){resto.forEach(function(x){USED[x.c.id]=1});r+='<p>En el mismo sentido: '+resto.map(function(x){return refOf(x.c)}).join('; ')+'.</p>'}
     return r}
   if(g.tipo==='comision_apertura'){
@@ -1880,14 +1917,14 @@ $('d_word').addEventListener('click',function(){
 });
 
 /* ============ FOOTER / DATELINE ============ */
-var nres={};C.forEach(function(c){nres[c.roj]=1});
-var nR=Object.keys(nres).length,nTS={},nBis={},fmin=null,fmax=null;
-C.forEach(function(c){if(c.org==='TS')nTS[c.roj]=1;else if(c.bis)nBis[c.roj]=1;if(c.fs){if(!fmin||c.fs<fmin)fmin=c.fs;if(!fmax||c.fs>fmax)fmax=c.fs}});
+var nres={};TODOS.forEach(function(c){nres[c.roj]=1});
+var nR=Object.keys(nres).length,nTS={},nBis={},nBcn={},fmin=null,fmax=null;
+TODOS.forEach(function(c){if(c.org==='TS')nTS[c.roj]=1;else if(c.bis)nBis[c.roj]=1;else if(sedeDe(c)==='Barcelona')nBcn[c.roj]=1;if(c.fs){if(!fmin||c.fs<fmin)fmin=c.fs;if(!fmax||c.fs>fmax)fmax=c.fs}});
 function mil(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
-$('dateline').innerHTML='<div><dt>'+mil(nR)+'</dt><dd>resoluciones</dd></div><div><dt>'+mil(C.length)+'</dt><dd>contratos analizados</dd></div><div><dt>Mensual</dt><dd>actualizada el '+esc(fecha(D.generado))+'</dd></div>';
-$('pie').innerHTML='<b>Usura y transparencia</b>: jurisprudencia de la AP Madrid y del TS. Desarrollada por Julio Ruiz Llario, magistrado de la Audiencia Provincial de Madrid (Sección 25.ª bis). Herramienta informativa. Se recomienda comprobar siempre la resolución en el CENDOJ. No es una publicación oficial y no sustituye la decisión del juez.';
+$('dateline').innerHTML='<div><dt>'+mil(nR)+'</dt><dd>resoluciones</dd></div><div><dt>'+mil(TODOS.length)+'</dt><dd>contratos analizados</dd></div><div><dt>Mensual</dt><dd>actualizada el '+esc(fecha(D.generado))+'</dd></div>';
+$('pie').innerHTML='<b>Usura y transparencia</b>: jurisprudencia de '+(HAY_BCN?'las AP de Madrid y Barcelona':'la AP Madrid')+' y del TS. Desarrollada por Julio Ruiz Llario, magistrado de la Audiencia Provincial de Madrid (Sección 25.ª bis). Herramienta informativa. Se recomienda comprobar siempre la resolución en el CENDOJ. No es una publicación oficial y no sustituye la decisión del juez.';
 (function(){var s=$('m_stats');function st(l,a,b){s.appendChild(el('div',{cls:'stat'},[el('div',{cls:'lab',text:l}),el('div',{cls:'fig'},[document.createTextNode(a),el('span',{cls:'s',text:b?' '+b:''})])]))}
-  st('Resoluciones',mil(nR),'');st('Tribunal Supremo',mil(Object.keys(nTS).length),'');st('AP Madrid, Sección 25.ª bis',mil(Object.keys(nBis).length),'');st('Contratos analizados',mil(C.length),'');st('Periodo',fecha(fmin)+' – '+fecha(fmax),'');
+  st('Resoluciones',mil(nR),'');st('Tribunal Supremo',mil(Object.keys(nTS).length),'');st('AP Madrid, Sección 25.ª bis',mil(Object.keys(nBis).length),'');if(HAY_BCN)st('AP Barcelona',mil(Object.keys(nBcn).length),'');st('Contratos analizados',mil(TODOS.length),'');st('Periodo',fecha(fmin)+' – '+fecha(fmax),'');
   $('m_fecha').textContent=fechaLarga(D.generado);
   if(CONTACTO)$('m_contacto').textContent=' También puede escribir a '+CONTACTO+'.';
 })();
@@ -1903,12 +1940,13 @@ $('pie').innerHTML='<b>Usura y transparencia</b>: jurisprudencia de la AP Madrid
     if(/otro:/i.test(p))return 'otros';
     return p?'otros':'revolving';
   }
-  var counts={revolving:0,microcredito:0,otros:0};
-  C.forEach(function(c){var cat=catOf(c);if(counts[cat]!=null)counts[cat]++});
   var e=function(id){return document.getElementById(id)};
+  RECONTAR=function(){var counts={revolving:0,microcredito:0,otros:0};
+  C.forEach(function(c){var cat=catOf(c);if(counts[cat]!=null)counts[cat]++});
   if(e('st_rev'))e('st_rev').textContent=mil(counts.revolving);
   if(e('st_mic'))e('st_mic').textContent=mil(counts.microcredito);
-  if(e('st_otr'))e('st_otr').textContent=mil(counts.otros);
+  if(e('st_otr'))e('st_otr').textContent=mil(counts.otros)};
+  RECONTAR();
 
   var PROD_MAP={
     revolving:{prod:'',cla:'',placeholder:'Usura y transparencia en revolving'},
@@ -1927,6 +1965,28 @@ $('pie').innerHTML='<b>Usura y transparencia</b>: jurisprudencia de la AP Madrid
       if(sobDiv)sobDiv.style.display=(btn.dataset.prod==='revolving')?'':'none';
     });
   });
+})();
+
+/* ============ SELECTOR DE AUDIENCIA ============ */
+(function(){
+  var box=$('tribsel');if(!box||!HAY_BCN)return;   // sin sentencias de Barcelona no se muestra
+  box.hidden=false;
+  function textos(){
+    var aud=audNombre().replace(/^(la|las) /,'$1 <b>')+'</b>';
+    $('scope_txt').innerHTML='Jurisprudencia de las <b>Audiencias Provinciales de Madrid y Barcelona</b> y del <b>Tribunal Supremo</b> sobre revolving, micropréstamos y cláusulas abusivas.';
+    if($('aud_txt'))$('aud_txt').innerHTML=aud;   // solo existe antes de la primera búsqueda
+    document.title='Usura y transparencia: jurisprudencia de las AP de Madrid y Barcelona y del TS';
+  }
+  function marcar(){box.querySelectorAll('button').forEach(function(b){var on=b.dataset.t===TRIB;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')})}
+  box.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){
+    if(b.dataset.t===TRIB)return;
+    TRIB=b.dataset.t;try{localStorage.setItem('ut_trib',TRIB)}catch(e){}
+    C=TODOS.filter(enTrib);REFC={};CHD=null;REGLA=calcRegla();
+    llenarEntidades();RECONTAR();marcar();textos();
+    if(lastQuery)buscar();else veredicto(readQ());
+  })});
+  $('m_fuentes').innerHTML='Principalmente, en las sentencias de la <b>Sección 25.ª bis de la Audiencia Provincial de Madrid</b> (sección especializada en condiciones generales de la contratación de entidades financieras), en las de las secciones civiles de la <b>Audiencia Provincial de Barcelona</b> y en la jurisprudencia del <b>Tribunal Supremo</b>, que se muestra siempre primero. En la consulta puede elegir la Audiencia o ver ambas. Otras Audiencias pueden seguir criterios distintos.';
+  marcar();textos();
 })();
 
 updateSelUI();
