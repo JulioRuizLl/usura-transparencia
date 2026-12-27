@@ -11,7 +11,7 @@
 <title>Usura y transparencia: jurisprudencia de las AP de Madrid y Barcelona y del TS</title>
 <style>
 :root{
-  --paper:#f4f5f2; --card:#fbfbf9; --ink:#17191d; --ink2:#565a61; --ink3:#878b90;
+  --paper:#f4f5f2; --card:#fbfbf9; --ink:#17191d; --ink2:#565a61; --ink3:#666a70;
   --line:#dcded7; --line2:#c8cabf;
   --brand:#1f3a57; --brand-ink:#16293e; --brand-soft:#eef1f5;
   --oxblood:#8a2b2b; --green:#2f5d3a; --amber:#8a5a12;
@@ -399,6 +399,9 @@ details.ficha>summary::before,details.ficha[open]>summary::before{content:none}
 .use{font-size:13px;border:1px solid var(--line2);border-radius:6px;padding:6px 11px;background:#fff;color:var(--ink)}
 .use:hover{border-color:var(--ink2)}
 .use.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-ink);font-weight:600}
+.fcaja{margin:0 0 13px}
+.fcaja>.ficha{margin:0;border-radius:var(--r) var(--r) 0 0}
+.fpie{border:1px solid var(--line);border-top:0;border-radius:0 0 var(--r) var(--r);background:var(--card);padding:8px 16px 9px 20px}
 .abrir{margin-left:auto;font-size:12.8px;color:var(--brand);font-weight:500}
 .abrir::before{content:"Ver ficha ▾"}
 details.ficha[open]>summary .abrir::before{content:"Cerrar ▴"}
@@ -447,7 +450,7 @@ footer{border-top:1px solid var(--line);margin-top:30px}
   </div>
   <div class="mast-foot"><p><span>Desarrollada por <b>Julio Ruiz Llario</b>, magistrado de la AP de Madrid (Sección 25.ª bis, especializada en condiciones generales de la contratación de entidades financieras)</span><span>Herramienta informativa: compruebe siempre la resolución en el CENDOJ</span></p></div>
 </header>
-<div class="privacy-bar">🔒 Funciona sin conexión. Los datos del contrato y los documentos que lea el lector se quedan en su dispositivo: no se envían a ningún servidor. Solo se cuentan las visitas, de forma anónima y sin cookies.</div>
+<div class="privacy-bar">🔒 Funciona sin conexión. Los datos del contrato y los documentos que lea el lector se quedan en su dispositivo: no se envían a ningún servidor. La aplicación no usa cookies ni cuenta visitas.</div>
 
 <nav class="modes" role="tablist" aria-label="Modo de trabajo">
   <button class="mode" id="tab-consulta" role="tab" aria-selected="true" aria-controls="v-consulta">
@@ -591,7 +594,7 @@ footer{border-top:1px solid var(--line);margin-top:30px}
     </fieldset>
 
     <fieldset><legend>Sentido del fallo</legend>
-      <p class="hint" style="margin-top:0">Se propone según las resoluciones que ha elegido. Cámbielo si resuelve en otro sentido: solo se citan las resoluciones que resuelven en el sentido marcado. Para añadir un fundamento sobre otra cláusula (comisiones, seguro…), elija la resolución en «Consultar» con esa cláusula marcada en «Cuestión».</p>
+      <p class="hint" style="margin-top:0">Se propone según las resoluciones que ha elegido; si están empatadas, no se marca nada. Cámbielo si resuelve en otro sentido: solo se citan las resoluciones que resuelven en el sentido marcado. Para añadir un fundamento sobre otra cláusula (comisiones, seguro…), elija la resolución en «Consultar» con esa cláusula marcada en «Cuestión».</p>
       <div class="fld"><span>Usura (TAE inicial)</span><div class="seg" id="s_usura"></div></div>
       <div class="fld"><span>Transparencia</span><div class="seg" id="s_trans"></div></div>
       <div class="fld"><span>Subida posterior del tipo de interés</span><div class="seg" id="s_sob"></div></div>
@@ -661,8 +664,9 @@ footer{border-top:1px solid var(--line);margin-top:30px}
   <h2>Cómo leerla</h2>
   <ul>
     <li>Las fichas se han elaborado con ayuda de inteligencia artificial a partir de las resoluciones publicadas en el CENDOJ. Pueden contener errores.</li>
-    <li>Los pasajes entre comillas son literales.</li>
-    <li>El veredicto es orientativo. Usa el tipo medio que más aplica para ese año la Audiencia elegida (Madrid, Barcelona o ambas) y el umbral de la STS (Pleno) 258/2023, de 15 de febrero (ROJ STS 442/2023; ECLI:ES:TS:2023:442).</li>
+    <li>Los pasajes entre comillas son literales. Si la propia sentencia contiene una posible errata, la ficha lo advierte.</li>
+    <li>«Criterio mayoritario en la base» significa que al menos el 85 % de cinco o más resoluciones de la base coinciden. No equivale a doctrina ni a jurisprudencia consolidada.</li>
+    <li>El resultado de la consulta es orientativo. Usa el tipo medio que más aplica para ese año la Audiencia elegida (Madrid, Barcelona o ambas) y el umbral de la STS (Pleno) 258/2023, de 15 de febrero (ROJ STS 442/2023; ECLI:ES:TS:2023:442).</li>
     <li>El borrador de sentencia es un texto de trabajo. No sustituye el examen del asunto ni la decisión del juez.</li>
   </ul>
 
@@ -682,7 +686,7 @@ footer{border-top:1px solid var(--line);margin-top:30px}
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
 fetch('datos.json').then(function(r){return r.json()}).then(function(__C){
 "use strict";
-var D={generado:'2026-12-09',contratos:__C}, TODOS=D.contratos, C=TODOS;
+var D={generado:'2026-12-27',contratos:__C}, TODOS=D.contratos, C=TODOS;
 /* Audiencia elegida: Madrid (por defecto), Barcelona o ambas. El Tribunal Supremo se muestra siempre.
    La elección se recuerda en este dispositivo (localStorage); no se envía a ningún sitio. */
 function sedeDe(c){return c.org==='TS'?null:(c.sede||'Madrid')}
@@ -734,12 +738,18 @@ function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('on');cle
 /* ============ MODE TABS ============ */
 var MODES=['consulta','redactar','metodo'];
 function setMode(which){
-  MODES.forEach(function(m){var on=m===which;$('tab-'+m).setAttribute('aria-selected',on);$('v-'+m).classList.toggle('on',on)});
+  MODES.forEach(function(m){var on=m===which;$('tab-'+m).setAttribute('aria-selected',on);$('tab-'+m).tabIndex=on?0:-1;$('v-'+m).classList.toggle('on',on)});
   if(which==='redactar')prefillComposer();
   updateSelUI();
   try{window.scrollTo({top:0,behavior:'smooth'})}catch(e){}
 }
-MODES.forEach(function(m){$('tab-'+m).addEventListener('click',function(){setMode(m)})});
+MODES.forEach(function(m,i){
+  $('tab-'+m).addEventListener('click',function(){setMode(m)});
+  $('tab-'+m).tabIndex=i?-1:0;
+  $('tab-'+m).addEventListener('keydown',function(e){
+    var j={ArrowRight:(i+1)%MODES.length,ArrowLeft:(i+MODES.length-1)%MODES.length,Home:0,End:MODES.length-1}[e.key];
+    if(j==null)return;e.preventDefault();setMode(MODES[j]);$('tab-'+MODES[j]).focus()});
+});
 $('selbar_b').addEventListener('click',function(){setMode('redactar')});
 
 /* ============ FORM SETUP ============ */
@@ -820,7 +830,7 @@ var lastQuery=null;
 function ficha(c,lv,sm,last){
   var u=TXT[c.usura]||['Usura: —',''],t=TTR[c.tr]||['Transparencia: —',''];
   var ucls=c.usura==='allanamiento_consumidor'?'u-am':c.usura==='usurario'?'u-si':(c.usura==='no_usurario'?'u-no':(c.usura==='allanamiento'?'u-am':''));
-  var wrap=el('details',{cls:'ficha '+ucls}),sumr=el('summary',{cls:'fsum'}),card=el('div',{cls:'fbody'});
+  var caja=el('div',{cls:'fcaja'}),wrap=el('details',{cls:'ficha '+ucls}),sumr=el('summary',{cls:'fsum'}),card=el('div',{cls:'fbody'});
   var orgTxt=tribCorto(c);
   sumr.appendChild(el('div',{cls:'top'},[
     el('span',{},[el('span',{cls:'roj',text:c.roj}),el('span',{cls:'org'+(c.org==='TS'?' ts':''),text:orgTxt})]),
@@ -834,8 +844,8 @@ function ficha(c,lv,sm,last){
   if(c.presc)tags.appendChild(el('span',{cls:'pill',text:'Prescripción apreciada'}));
   if(c.tae!=null)tags.appendChild(el('span',{cls:'pill',text:'TAE '+fmt(c.tae)}));
   var use=el('button',{cls:'use'+(SEL[c.id]?' on':''),type:'button','data-id':c.id,text:SEL[c.id]?'✓ En el borrador':'Usar en el borrador'});
-  use.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var on=!SEL[c.id];toggleSel(c,on);toast(on?'Añadida al borrador ('+selN()+')':'Quitada del borrador')});
-  sumr.appendChild(tags);sumr.appendChild(el('div',{cls:'fline'},[use,el('span',{cls:'abrir'})]));
+  use.addEventListener('click',function(){var on=!SEL[c.id];toggleSel(c,on);toast(on?'Añadida al borrador ('+selN()+')':'Quitada del borrador')});
+  sumr.appendChild(tags);sumr.appendChild(el('div',{cls:'fline'},[el('span',{cls:'abrir'})]));
   var g=el('dl',{cls:'kv'});
   function fila(k,v){if(v==null||v===''||(Array.isArray(v)&&!v.length))return;g.appendChild(el('dt',{text:k}));g.appendChild(el('dd',{text:Array.isArray(v)?v.join('; '):String(v)}))}
   fila('Contrato',(c.ent_lit||c.ent||'')+(c.fc?', '+c.fc:'')+(c.prod?', '+c.prod.replace(/_/g,' '):''));
@@ -847,6 +857,7 @@ function ficha(c,lv,sm,last){
   fila('Criterio',c.criterio);
   (c.claus||[]).forEach(function(k){var t=(k.tipo==='otra'?'Cláusula':(k.tipo||'Cláusula').replace(/_/g,' ')).replace(/^otra:/,'');fila(t.charAt(0).toUpperCase()+t.slice(1),[(k.resultado||'').replace(/_/g,' ')+(k.inst?' en la instancia (no revisada por la Sala)':'')+(k.control?' ('+k.control.replace(/_/g,' ')+')':'')].concat(k.motivos||[]))});
   card.appendChild(g);
+  if(c.nota)card.appendChild(el('div',{cls:'flag',text:'Atención: '+c.nota}));
   if(sm){var d=el('dl',{cls:'kv'});
     [['Subida de tipo',sm.fecha],['TAE',(sm.tae_anterior!=null?fmt(sm.tae_anterior)+' → ':'')+fmt(sm.tae)],['Comunicación',sm.forma_comunicacion],['Resultado',sm.resultado&&sm.resultado.replace(/_/g,' ')]].forEach(function(p){if(p[1]){d.appendChild(el('dt',{text:p[0]}));d.appendChild(el('dd',{text:p[1]}))}});card.appendChild(d);
     if(sm.pasaje_clave)card.appendChild(el('blockquote',{},['«'+sm.pasaje_clave+'»',el('span',{cls:'src',text:(sm.fundamento||'')})]))}
@@ -864,7 +875,8 @@ function ficha(c,lv,sm,last){
   cop.addEventListener('click',function(){var done=function(){nt.textContent='ECLI copiado: péguelo en el campo ECLI del buscador'};try{navigator.clipboard.writeText(c.ecli).then(done,done)}catch(e){done()}});
   var av=el('button',{cls:'linkbtn',type:'button',text:'Avisar de un error'});av.addEventListener('click',function(){avisar(c)});
   card.appendChild(el('div',{cls:'acts'},[cop,nt,av]));
-  wrap.appendChild(sumr);wrap.appendChild(card);return wrap;
+  wrap.appendChild(sumr);wrap.appendChild(card);
+  caja.appendChild(wrap);caja.appendChild(el('div',{cls:'fpie'},[use]));return caja;
 }
 
 function buscar(ev){
@@ -873,14 +885,16 @@ function buscar(ev){
   lastQuery=q;veredicto(q);
   if(ev){setTimeout(function(){try{$('out').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}},60)}
   var R=[];C.forEach(function(c){if(q.ent==='WZ'){if(c.grupo!=='WiZink')return}else if(q.ent!=='*'&&c.ent!==q.ent)return;if(q.prod&&c.prod&&c.prod!==q.prod)return;if(q.cla==='interes'){if(c.usura==='no_resuelto'&&c.tr==='no_resuelto'&&!c.sob)return}else if(q.cla){if(!(c.claus||[]).some(function(k){return (k.tipo||'').indexOf(q.cla)===0}))return}var lv=nivel(c,q),sm=sobMatch(c,q);if(!lv[0]&&!sm)return;if(!lv[0])lv=[1,'Misma subida de tipo'];R.push({c:c,lv:lv,sm:sm})});
-  R.sort(function(a,b){var ta=a.c.org==='TS'?1:0,tb=b.c.org==='TS'?1:0;return (b.lv[0]-a.lv[0])||(tb-ta)||((b.c.fs||'')<(a.c.fs||'')?-1:1)});
+  /* Dentro de cada nivel: al final, las fichas con dudas; después, el Supremo, las comprobadas y las más recientes. */
+  var comp=function(c){return c.comp==null?0:c.comp},duda=function(c){return c.comp===0?1:0};
+  R.sort(function(a,b){var ta=a.c.org==='TS'?1:0,tb=b.c.org==='TS'?1:0;return (b.lv[0]-a.lv[0])||(duda(a.c)-duda(b.c))||(tb-ta)||(comp(b.c)-comp(a.c))||((b.c.fs||'')<(a.c.fs||'')?-1:1)});
   var top=R.length?R[0].lv[0]:0,P=R.filter(function(r){return r.lv[0]===top}),O=R.filter(function(r){return r.lv[0]!==top});
   var out=$('out');out.textContent='';
   if(!R.length){out.appendChild(el('p',{cls:'empty',html:'No hay resoluciones de <b>'+esc(q.ent==='*'?'la cartera':q.ent)+'</b> que coincidan con esos datos. Pruebe sin el mes o sin la TAE.'}));return}
   var cnt=function(f){return P.filter(function(r){return f(r.c)}).length};
   var sum=el('div',{cls:'summary'});
   sum.appendChild(el('div',{cls:'head',text:P.length+(P.length===1?' resolución':' resoluciones')}));
-  sum.appendChild(el('div',{cls:'sub',text:'Coincidencia máxima: '+P[0].lv[1]+'. Primero el Tribunal Supremo y lo más reciente.'}));
+  sum.appendChild(el('div',{cls:'sub',text:'Coincidencia máxima: '+P[0].lv[1]+'. Primero el Tribunal Supremo'+(R.some(function(r){return comp(r.c)>0})?', después las fichas comprobadas automáticamente y, entre ellas, lo más reciente.':' y lo más reciente.')}));
   var stats=el('div',{cls:'stats'});
   function stat(lab,a,sa){stats.appendChild(el('div',{cls:'stat'},[el('div',{cls:'lab',text:lab}),el('div',{cls:'fig'},[document.createTextNode(String(a)),el('span',{cls:'s',text:' '+sa})])]))}
   stat('Usura inicial',cnt(function(c){return c.usura==='usurario'}),'sí · '+cnt(function(c){return c.usura==='no_usurario'})+' no');
@@ -890,11 +904,10 @@ function buscar(ev){
   sum.appendChild(stats);
   out.appendChild(sum);
   var last=null;R.slice().sort(function(a,b){return (b.c.fs||'')<(a.c.fs||'')?-1:1}).some(function(r){if(r.c.org!=='TS'&&r.c.ref_per&&r.c.ref_per!=='no_consta'){last=r.c.ref_per;return true}});
-  P.forEach(function(r,i){var fc=ficha(r.c,r.lv,r.sm,last);if(i===0)fc.open=true;out.appendChild(fc)});
+  P.forEach(function(r,i){var fc=ficha(r.c,r.lv,r.sm,last);if(i===0)fc.querySelector('details').open=true;out.appendChild(fc)});
   if(O.length){var det=el('details',{cls:'more'},[el('summary',{text:'Otras '+O.length+' resoluciones con coincidencia menor (época próxima o solo la entidad)'})]);O.forEach(function(r){det.appendChild(ficha(r.c,r.lv,r.sm,last))});out.appendChild(det)}
 }
-$('f').addEventListener('submit',function(ev){buscar(ev);gcEvt('buscar')});
-function gcEvt(name){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'evt/'+name,title:name,event:true})}catch(e){}}
+$('f').addEventListener('submit',buscar);
 $('reset').addEventListener('click',function(){HTMLFormElement.prototype.reset.call($('f'));syncEnt();veredicto(readQ());$('out').innerHTML='<p class="empty">Introduzca los datos del contrato que tiene delante.</p>'});
 
 /* ============ VEREDICTO ORIENTATIVO ============ */
@@ -922,7 +935,7 @@ function decU(c){return !c.u_inst&&(c.usura==='usurario'||c.usura==='no_usurario
 function decT(c){return !c.t_inst&&(c.tr==='no_supera'||c.tr==='supera')}
 function calcRegla(){var ok=0,n=0;C.forEach(function(c){if(c.org==='TS'||fam(c.prod)!=='rev'||c.tae==null||!c.fa||!decU(c))return;var m=refModal('rev',c.fa);if(!m||!m.fiable)return;n++;if((c.tae>m.val+6.2?'usurario':'no_usurario')===c.usura)ok++});return {ok:ok,n:n,pct:n?(Math.round(ok/n*1000)/10):null}}
 var REGLA=calcRegla();
-function etiqueta(a,n){if(!n)return null;if(n<5)return ['Pocos precedentes','am'];return Math.max(a,n-a)/n>=0.85?['Criterio consolidado','ok']:['Resoluciones dispares','am']}
+function etiqueta(a,n){if(!n)return null;if(n<5)return ['Pocos precedentes','am'];return Math.max(a,n-a)/n>=0.85?['Criterio mayoritario en la base','ok']:['Resoluciones dispares','am']}
 function vrow(rows,q,html,et){VR.push({q:q,t:String(html).replace(/<small>[\s\S]*?<\/small>/g,'').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>'),e:et?et[0]:''});var r=el('div',{cls:'v-row'},[el('div',{cls:'q',text:q}),el('div',{cls:'a',html:html})]);if(et)r.appendChild(el('span',{cls:'pill '+et[1],text:et[0]}));rows.appendChild(r)}
 function avisar(c){
   var asunto='Usura y transparencia · aviso de error en '+c.roj;
@@ -1038,7 +1051,7 @@ function veredicto(q){
 
   if(rows2.firstChild)v.appendChild(rows2);
   if(f==='rev')v.appendChild(el('div',{cls:'v-doc',html:'<b>Doctrina.</b> STS (Pleno) 258/2023, de 15 de febrero (ROJ STS 442/2023; ECLI:ES:TS:2023:442): en las tarjetas revolving es usurario el interés que supera en más de 6 puntos el tipo medio de su categoría.'}));
-  v.appendChild(el('div',{cls:'v-note',text:(calc&&REGLA.pct!=null?'Orientativo. El cálculo usa la referencia de las propias resoluciones y coincide con lo resuelto por '+audNombre()+' en el '+String(REGLA.pct).replace('.',',')+' % de los '+mil(REGLA.n)+' contratos de la base. ':'Orientativo. ')+'Información orientativa: compruebe siempre la resolución en el CENDOJ.'}));
+  v.appendChild(el('div',{cls:'v-note',text:(calc&&REGLA.pct!=null?'Orientativo. El tipo medio es el que más usan las propias resoluciones. Con él, el cálculo coincide con lo resuelto por '+audNombre()+' en el '+String(REGLA.pct).replace('.',',')+' % de '+mil(REGLA.n)+' contratos. No es una comprobación independiente, porque la referencia sale de esas mismas resoluciones. ':'Orientativo. ')+'Información orientativa: compruebe siempre la resolución en el CENDOJ.'}));
   box.appendChild(v);
 }
 /* ============ GRÁFICO POR AÑO ============ */
@@ -1096,7 +1109,7 @@ function renderChart(q){
 var _veredicto=veredicto;
 veredicto=function(q){VR=[];VS=null;_veredicto(q);lastVQ=q;
   var v=$('verd').querySelector('.verd');$('hero_r').classList.toggle('has-v',!!v);
-  if(v&&v.querySelector('.v-h')){var acts=el('div',{cls:'v-acts'}),bs=el('button',{cls:'ghost',type:'button',text:'Guardar el veredicto como imagen'});bs.addEventListener('click',compartir);acts.appendChild(bs);v.appendChild(acts)}
+  if(v&&v.querySelector('.v-h')){var acts=el('div',{cls:'v-acts'}),bs=el('button',{cls:'ghost',type:'button',text:'Guardar el resultado como imagen'});bs.addEventListener('click',compartir);acts.appendChild(bs);v.appendChild(acts)}
   renderChart(q)};
 var rzT;window.addEventListener('resize',function(){clearTimeout(rzT);rzT=setTimeout(function(){renderChart(lastVQ||readQ())},200)});
 if(window.innerWidth>=900)$('filtros').open=true;
@@ -1115,7 +1128,6 @@ function entregar(blob,name,mime){
 /* ============ VEREDICTO COMO IMAGEN ============ */
 var VR=[],VS=null;
 function compartir(){
-  gcEvt('compartir');
   var v=$('verd').querySelector('.verd');if(!v)return;
   var W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;var g=cv.getContext('2d');
   var SER='Georgia,"Times New Roman",serif',SAN='system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
@@ -1126,7 +1138,7 @@ function compartir(){
   g.textBaseline='alphabetic';g.fillStyle='#17191d';g.font='600 42px '+SER;g.fillText('Usura y transparencia',X,y);
   g.fillStyle='#565a61';g.font='400 24px '+SAN;g.textAlign='right';g.fillText('Datos de '+fechaLarga(D.generado),W-70,y);g.textAlign='left';
   g.fillStyle='#17191d';g.fillRect(X,y+26,MW,2);
-  y+=104;g.fillStyle='#878b90';g.font='600 23px '+SAN;g.fillText(v.querySelector('.v-k').textContent.toUpperCase(),X,y);
+  y+=104;g.fillStyle='#666a70';g.font='600 23px '+SAN;g.fillText(v.querySelector('.v-k').textContent.toUpperCase(),X,y);
   y+=84;g.fillStyle=col;g.font='600 64px '+SER;y=wrap(v.querySelector('.v-h').textContent,X,y,MW,74,3);
   var sub=v.querySelector('.v-s');if(sub){g.fillStyle='#565a61';g.font='400 30px '+SAN;y=wrap(sub.textContent,X,y+4,MW,40,2)}
   if(VS){y+=64;var mn=Math.floor(VS.val-2),mx=Math.ceil(Math.max(VS.hi,VS.tae||0)+2),P=function(t){return X+Math.max(0,Math.min(1,(t-mn)/(mx-mn)))*MW};
@@ -1140,12 +1152,12 @@ function compartir(){
     if(VS.tae!=null){g.fillStyle=col;g.beginPath();g.arc(P(VS.tae),y+8,17,0,Math.PI*2);g.fill();g.strokeStyle='#f4f5f2';g.lineWidth=5;g.stroke();g.fillStyle='#17191d';g.font='600 26px '+SAN;g.fillText('TAE '+fmt(VS.tae),cl(P(VS.tae)),y-30)}
     g.textAlign='left';y+=128}
   var yMax=H-262;
-  VR.filter(function(r){return r.q!=='Cálculo'}).forEach(function(r){if(y>yMax-96)return;g.fillStyle='#dcded7';g.fillRect(X,y,MW,2);y+=42;g.fillStyle='#878b90';g.font='600 22px '+SAN;g.fillText((r.q+(r.e?' · '+r.e:'')).toUpperCase(),X,y);y+=38;g.fillStyle='#17191d';g.font='400 28px '+SAN;y=wrap(r.t,X,y,MW,38,3)+2});
+  VR.filter(function(r){return r.q!=='Cálculo'}).forEach(function(r){if(y>yMax-96)return;g.fillStyle='#dcded7';g.fillRect(X,y,MW,2);y+=42;g.fillStyle='#666a70';g.font='600 22px '+SAN;g.fillText((r.q+(r.e?' · '+r.e:'')).toUpperCase(),X,y);y+=38;g.fillStyle='#17191d';g.font='400 28px '+SAN;y=wrap(r.t,X,y,MW,38,3)+2});
   var fy=H-212;g.fillStyle='#17191d';g.fillRect(X,fy,MW,2);
   g.font='400 24px '+SAN;g.fillStyle='#565a61';g.fillText('Desarrollada por Julio Ruiz Llario · magistrado AP Madrid (Sección 25.ª bis)',X,fy+54);
   g.font='400 21px '+SAN;g.fillText('Basado en resoluciones del Tribunal Supremo y de '+audNombre()+'.',X,fy+92);
   g.fillText('Información orientativa: compruebe siempre la resolución en el CENDOJ.',X,fy+124);
-  cv.toBlob(function(b){if(!b){toast('No se ha podido crear la imagen');return}entregar(b,'usura_transparencia_veredicto.png','image/png')},'image/png');
+  cv.toBlob(function(b){if(!b){toast('No se ha podido crear la imagen');return}entregar(b,'usura_transparencia_resultado.png','image/png')},'image/png');
 }
 
 var verdT;function verdLive(){clearTimeout(verdT);verdT=setTimeout(function(){veredicto(readQ())},180)}
@@ -1335,7 +1347,6 @@ async function handleFiles(lista){
     setBar(1);ocrStatus('');
     var texto=textos.join('\n\n');
     aplicaOCR(parseContrato(texto,validas),texto,modos,avisos.join(' '));
-    gcEvt('lector');
   }catch(e){
     var M={carga:'No se ha podido descargar el lector. La primera vez hace falta conexión; después funciona sin ella.',imagen:'No se ha podido abrir la imagen. Pruebe con una foto en JPG o PNG, o con una captura de pantalla.',clave:'El PDF está protegido con contraseña y no se puede leer.',pdf:'No se ha podido abrir el PDF. Puede estar dañado.',tipo:'Tipo de archivo no admitido. Use una foto (JPG, PNG) o un PDF.'};
     ocrStatus((e&&e.lc&&M[e.lc])||'No se ha podido leer el documento. Introduzca los datos a mano.');
@@ -1386,7 +1397,7 @@ var EST={usura:'',trans:'',sob:'',presc:'',costas:''},TOUCH={};
 function setEje(key,val){EST[key]=val;var cfg=EJES[key];$(cfg.host).querySelectorAll('.opt').forEach(function(x){var inp=x.querySelector('input'),on=inp.value===val,o=cfg.opts.filter(function(q){return q[0]===inp.value})[0];inp.checked=on;x.className='opt'+(on?' on'+(o&&o[2]?' '+o[2]:''):'')})}
 function autoSentido(){
   var L=selList();
-  function may(key,a,b,va,vb){if(TOUCH[key])return;setEje(key,(a||b)?(a>=b?va:vb):'')}
+  function may(key,a,b,va,vb){if(TOUCH[key])return;setEje(key,a===b?'':(a>b?va:vb))}
   may('usura',L.filter(function(c){return c.usura==='usurario'&&!c.u_inst}).length,L.filter(function(c){return c.usura==='no_usurario'&&!c.u_inst}).length,'si','no');
   may('trans',L.filter(function(c){return c.tr==='no_supera'&&!c.t_inst}).length,L.filter(function(c){return c.tr==='supera'&&!c.t_inst}).length,'no_supera','supera');
   if(!TOUCH.sob)setEje('sob',L.some(function(c){return c.sob})?'si':'');
@@ -1425,6 +1436,7 @@ function pick(result,field,pasKey,n){
   a.sort(function(x,y){
     var tx=x.org==='TS'?1:0,ty=y.org==='TS'?1:0;
     if(tx!==ty)return ty-tx;
+    var dx=!!x.nota||x.comp===0,dy=!!y.nota||y.comp===0;if(dx!==dy)return dx?1:-1; // las que tienen una posible errata o dudas, al final
     return (y.fs||'')<(x.fs||'')?-1:1;
   });
   var visto={};a.forEach(function(c){USED[c.id]=1});a=a.filter(function(c){if(visto[c.roj])return false;visto[c.roj]=1;return true});
@@ -1440,7 +1452,7 @@ function otras(result,field,shown){
 }
 function citeBlocks(list,pasKey,fdKey){
   return list.map(function(c){
-    return '<div class="cite">«'+esc(c[pasKey])+'»<span class="src">'+esc(citaSala(c,c[fdKey]))+'</span></div>';
+    return '<div class="cite">«'+esc(c[pasKey])+'»<span class="src">'+esc(citaSala(c,c[fdKey]))+'</span></div>'+(c.nota&&pasKey==='u_pas'?warn(c.roj+': '+c.nota):'');
   }).join('');
 }
 function warn(t){return '<div class="warn">'+esc(t)+'</div>'}
@@ -1891,10 +1903,10 @@ function docPlain(){
 }
 function copyText(t){var fb=function(){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e2){}ta.remove()};try{navigator.clipboard.writeText(t).catch(fb)}catch(e){fb()}}
 
-$('cf').addEventListener('submit',function(ev){redactar(ev);gcEvt('redactar')});
+$('cf').addEventListener('submit',redactar);
 $('c_reset').addEventListener('click',function(){TOUCH={};HTMLFormElement.prototype.reset.call($('cf'));ajustaOrgano();Object.keys(EST).forEach(function(k){EST[k]='';var h=$(EJES[k].host);h.querySelectorAll('.opt').forEach(function(x,idx){x.className='opt';var inp=x.querySelector('input');if(inp.value===''){inp.checked=true;x.className='opt on'}else inp.checked=false})});});
-$('d_copy').addEventListener('click',function(){if(!document.querySelector('#doc .fd')){toast('Primero redacte el borrador');return}copyText(docPlain());toast('Borrador copiado al portapapeles');gcEvt('copiar')});
-$('d_print').addEventListener('click',function(){if(!document.querySelector('#doc .fd')){toast('Primero redacte el borrador');return}window.print();gcEvt('imprimir')});
+$('d_copy').addEventListener('click',function(){if(!document.querySelector('#doc .fd')){toast('Primero redacte el borrador');return}copyText(docPlain());toast('Borrador copiado al portapapeles')});
+$('d_print').addEventListener('click',function(){if(!document.querySelector('#doc .fd')){toast('Primero redacte el borrador');return}window.print()});
 /* ---------- .docx: zip sin compresión y WordprocessingML ---------- */
 var CRCT=(function(){var t=[],c,n,k;for(n=0;n<256;n++){c=n;for(k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 function crc32(u){var c=0xFFFFFFFF;for(var i=0;i<u.length;i++)c=CRCT[(c^u[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
@@ -1975,7 +1987,7 @@ function docxSentencia(){
 }
 $('d_word').addEventListener('click',function(){
   if(!document.querySelector('#doc .fd')){toast('Primero redacte el borrador');return}
-  try{entregar(docxSentencia(),'Borrador_sentencia.docx','application/vnd.openxmlformats-officedocument.wordprocessingml.document');gcEvt('word')}catch(e){toast('No se ha podido crear el documento de Word')}
+  try{entregar(docxSentencia(),'Borrador_sentencia.docx','application/vnd.openxmlformats-officedocument.wordprocessingml.document')}catch(e){toast('No se ha podido crear el documento de Word')}
 });
 
 /* ============ FOOTER / DATELINE ============ */
@@ -2054,6 +2066,5 @@ $('pie').innerHTML='<b>Usura y transparencia</b>: jurisprudencia de '+(HAY_BCN?'
 updateSelUI();
 }).catch(function(e){document.getElementById('out').innerHTML='<p class="empty">No se han podido cargar los datos. Recargue la página.</p>'});
 </script>
-<script data-goatcounter="https://usura-transparencia.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
