@@ -339,6 +339,19 @@ a.ghost{text-decoration:none;display:inline-block}
 .v-h2{font-family:var(--serif);font-size:20px;font-weight:600;margin-top:2px}.v-h2.sup{color:var(--oxblood)}.v-h2.inf{color:var(--green)}.v-h2.mar{color:var(--amber)}
 .v-sub{margin-top:18px;padding-top:14px;border-top:1.5px solid var(--ink)}
 .big select{font:500 17px/1.2 var(--sans);padding:17px 12px;border:1.5px solid var(--ink);border-radius:8px;background:#fff;height:62px}
+/* Entidad: casilla en la que se escribe, con lista de sugerencias */
+.big>.entbox{position:relative;display:block;margin:0;font-size:inherit;font-weight:inherit;color:inherit}
+.big .entbox input{width:100%;font:500 17px/1.2 var(--sans);padding:17px 46px 17px 12px;height:62px}
+.big .entbox input::placeholder{color:var(--ink2)}
+.entbox .eb{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--ink2);font-size:15px;padding:10px 12px;cursor:pointer}
+.entbox ul{position:absolute;z-index:40;left:0;right:0;top:calc(100% + 4px);max-height:330px;overflow:auto;margin:0;padding:4px 0;list-style:none;background:#fff;border:1px solid var(--line2);border-radius:8px;box-shadow:0 10px 28px rgba(23,25,29,.14)}
+.entbox ul[hidden]{display:none}
+.entbox li{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:9px 12px;font:500 15px/1.3 var(--sans);color:var(--ink);cursor:pointer}
+.entbox li.on,.entbox li:hover{background:var(--brand-soft)}
+.entbox li .k{flex:none;color:var(--ink3);font-size:13px;font-variant-numeric:tabular-nums}
+.entbox li small{display:block;color:var(--ink3);font-size:12px;font-weight:400}
+.entbox li.nada{color:var(--ink3);cursor:default;background:none}
+@media(max-width:760px){.big .entbox input{height:52px;padding:12px 42px 12px 12px;font-size:17px}}
 .big{display:block}
 .big>span{display:block;font-size:13px;color:var(--ink2);font-weight:550;margin-bottom:6px}
 .big input{font:600 30px/1.2 var(--serif);padding:12px 14px;border:1.5px solid var(--ink);border-radius:8px;background:#fff;font-variant-numeric:tabular-nums}
@@ -463,7 +476,7 @@ footer{border-top:1px solid var(--line);margin-top:30px}
 </div>
 <section class="hero" aria-label="Consulta rápida">
   <div class="hero-q">
-    <label class="big sel ent"><span>Entidad</span><select id="ent" form="f"></select></label>
+    <label class="big sel ent"><span>Entidad</span><span class="entbox"><input id="ent_q" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ent_lb" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Cualquier entidad · escriba para buscar"><button type="button" class="eb" id="ent_btn" tabindex="-1" aria-label="Ver todas las entidades">▾</button><ul id="ent_lb" role="listbox" aria-label="Entidades" hidden></ul></span><select id="ent" form="f" hidden aria-hidden="true" tabindex="-1"></select></label>
     <label class="big"><span>Año del contrato</span><input id="anio" form="f" type="number" inputmode="numeric" min="1980" max="2035" placeholder="2016"></label>
     <label class="big"><span>TAE (%)</span><input id="tae" form="f" inputmode="decimal" placeholder="27,24"></label>
 <label class="big sel"><span>Cuestión</span><select id="cla" form="f">
@@ -669,7 +682,7 @@ footer{border-top:1px solid var(--line);margin-top:30px}
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
 fetch('datos.json').then(function(r){return r.json()}).then(function(__C){
 "use strict";
-var D={generado:'2026-12-08',contratos:__C}, TODOS=D.contratos, C=TODOS;
+var D={generado:'2026-12-09',contratos:__C}, TODOS=D.contratos, C=TODOS;
 /* Audiencia elegida: Madrid (por defecto), Barcelona o ambas. El Tribunal Supremo se muestra siempre.
    La elección se recuerda en este dispositivo (localStorage); no se envía a ningún sitio. */
 function sedeDe(c){return c.org==='TS'?null:(c.sede||'Madrid')}
@@ -735,7 +748,56 @@ function llenarEntidades(){var antes=$('ent').value||'*';$('ent').textContent=''
 var ents={};C.forEach(function(c){ents[c.ent]=(ents[c.ent]||0)+1});
 $('ent').appendChild(el('option',{value:'*',text:'Cualquier entidad'}));var nwz=C.filter(function(c){return c.grupo==='WiZink'}).length;if(nwz)$('ent').appendChild(el('option',{value:'WZ',text:'Cartera WiZink completa ('+nwz+'): incluye Citibank, Banco Popular-e y Barclaycard'}));
 Object.keys(ents).sort(function(a,b){return ents[b]-ents[a]}).forEach(function(e){$('ent').appendChild(el('option',{value:e,text:e+' ('+ents[e]+')'}))});
-$('ent').value=antes;if($('ent').value!==antes)$('ent').value='*'}
+$('ent').value=antes;if($('ent').value!==antes)$('ent').value='*';syncEnt()}
+/* ============ ENTIDAD: se escribe y la lista va sugiriendo ============
+   El <select id="ent"> sigue guardando el valor (lo leen la consulta y el lector de contratos);
+   la casilla #ent_q solo ayuda a elegirlo escribiendo. */
+var syncEnt=function(){};
+(function(){
+  var sel=$('ent'),q=$('ent_q'),lb=$('ent_lb'),btn=$('ent_btn'),act=-1,items=[];
+  function nrm(x){return (x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
+  function partes(o){
+    if(o.value==='WZ')return {n:'Cartera WiZink completa',k:(/\((\d+)\)/.exec(o.text)||[])[1],d:'incluye Citibank, Banco Popular-e y Barclaycard'};
+    if(o.value==='*')return {n:'Cualquier entidad'};
+    var m=/^(.*) \((\d+)\)$/.exec(o.text);return m?{n:m[1],k:m[2]}:{n:o.text}}
+  function etiqueta(v){if(v==='*')return '';for(var i=0;i<sel.options.length;i++)if(sel.options[i].value===v)return partes(sel.options[i]).n;return ''}
+  syncEnt=function(){q.value=etiqueta(sel.value)};
+  function opciones(txt){
+    var t=nrm(txt),ws=t?t.split(' '):[],r=[];
+    Array.prototype.forEach.call(sel.options,function(o,i){
+      var p=partes(o),h=nrm(p.n+' '+(p.d||'')),hw=h.split(' ');
+      if(!ws.length){r.push({v:o.value,p:p,s:i});return}
+      if(o.value==='*')return;
+      var ok=ws.every(function(w){return hw.some(function(x){return x.indexOf(w)===0})||(w.length>2&&h.indexOf(w)>=0)});
+      if(ok)r.push({v:o.value,p:p,s:(h.indexOf(t)===0?0:1000)+i})});
+    return r.sort(function(a,b){return a.s-b.s})}
+  function marcar(){Array.prototype.forEach.call(lb.children,function(li,i){var on=i===act;li.classList.toggle('on',on);li.setAttribute('aria-selected',on?'true':'false');
+    if(on){q.setAttribute('aria-activedescendant',li.id);li.scrollIntoView({block:'nearest'})}});if(act<0)q.removeAttribute('aria-activedescendant')}
+  function abrir(txt){
+    items=opciones(txt);lb.textContent='';act=(items.length&&nrm(txt))?0:-1;
+    if(!items.length)lb.appendChild(el('li',{cls:'nada',text:'Ninguna entidad con ese nombre'}));
+    items.forEach(function(it,i){
+      var li=el('li',{role:'option',id:'ent_o'+i},[el('span',{},[it.p.n,it.p.d?el('small',{text:it.p.d}):null]),it.p.k?el('span',{cls:'k',text:it.p.k}):null]);
+      li.addEventListener('mousedown',function(e){e.preventDefault();elegir(it.v)});lb.appendChild(li)});
+    lb.hidden=false;q.setAttribute('aria-expanded','true');lb.scrollTop=0;marcar()}
+  function cerrar(){lb.hidden=true;q.setAttribute('aria-expanded','false');act=-1;q.removeAttribute('aria-activedescendant')}
+  function elegir(v){var cambia=sel.value!==v;sel.value=v;syncEnt();cerrar();if(cambia)sel.dispatchEvent(new Event('change'))}
+  q.addEventListener('focus',function(){abrir('');setTimeout(function(){if(document.activeElement===q)q.select()},0)});
+  q.addEventListener('mouseup',function(e){if(q.value&&q.selectionStart===0&&q.selectionEnd===q.value.length)e.preventDefault()});
+  q.addEventListener('input',function(){abrir(q.value)});
+  q.addEventListener('keydown',function(e){
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(lb.hidden){abrir(q.value);return}
+      var n=items.length;if(n){act=(act<0?(e.key==='ArrowDown'?0:n-1):(act+(e.key==='ArrowDown'?1:-1)+n)%n);marcar()}}
+    else if(e.key==='Enter'){if(!lb.hidden&&act>=0&&items[act]){e.preventDefault();elegir(items[act].v)}}
+    else if(e.key==='Escape'){if(!lb.hidden){e.preventDefault();cerrar();syncEnt()}}
+    else if(e.key==='Tab'){if(!lb.hidden&&nrm(q.value)&&act>=0&&items[act])elegir(items[act].v)}});
+  q.addEventListener('blur',function(){
+    if(lb.hidden)return;var t=nrm(q.value);
+    if(!t){elegir('*');return}
+    var ex=items.filter(function(it){return nrm(it.p.n)===t})[0];
+    if(ex)elegir(ex.v);else if(items.length===1)elegir(items[0].v);else{cerrar();syncEnt()}});
+  btn.addEventListener('mousedown',function(e){e.preventDefault();if(!lb.hidden){cerrar();return}if(document.activeElement===q)abrir('');else q.focus()});
+})();
 llenarEntidades();
 
 /* ============ SEARCH LOGIC ============ */
@@ -833,7 +895,7 @@ function buscar(ev){
 }
 $('f').addEventListener('submit',function(ev){buscar(ev);gcEvt('buscar')});
 function gcEvt(name){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'evt/'+name,title:name,event:true})}catch(e){}}
-$('reset').addEventListener('click',function(){HTMLFormElement.prototype.reset.call($('f'));veredicto(readQ());$('out').innerHTML='<p class="empty">Introduzca los datos del contrato que tiene delante.</p>'});
+$('reset').addEventListener('click',function(){HTMLFormElement.prototype.reset.call($('f'));syncEnt();veredicto(readQ());$('out').innerHTML='<p class="empty">Introduzca los datos del contrato que tiene delante.</p>'});
 
 /* ============ VEREDICTO ORIENTATIVO ============ */
 var CONTACTO="julio.ruiz@poderjudicial.es";
@@ -1292,7 +1354,7 @@ function aplicaOCR(r,texto,modos,aviso){
     found.appendChild(d);
   }
   var fE=function(x){return x.v},fF=function(x){return (x.m?MESES[x.m-1]+' de ':'')+x.a},fT=function(x){return fmt(x.v)};
-  var pE=function(x){$('ent').value=x.v},pF=function(x){$('anio').value=x.a;$('mes').value=x.m||''},pT=function(x){$('tae').value=String(x.v).replace('.',',')};
+  var pE=function(x){$('ent').value=x.v;syncEnt()},pF=function(x){$('anio').value=x.a;$('mes').value=x.m||''},pT=function(x){$('tae').value=String(x.v).replace('.',',')};
   var stM=document.querySelector('.subtab[data-prod="microcredito"]'),stR=document.querySelector('.subtab[data-prod="revolving"]'),enM=stM&&/\bon\b/.test(stM.className);
   if(r.micro){if(stM&&!enM)stM.click()}else if(enM&&stR&&(r.tae||r.ent))stR.click(); // la pestaña sigue al tipo de contrato leído
   if(r.ent)pE(r.ent);if(r.fecha)pF(r.fecha);if(r.tae)pT(r.tae);
