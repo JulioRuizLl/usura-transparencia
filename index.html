@@ -686,7 +686,7 @@ footer{border-top:1px solid var(--line);margin-top:30px}
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
 fetch('datos.json').then(function(r){return r.json()}).then(function(__C){
 "use strict";
-var D={generado:'2026-12-27',contratos:__C}, TODOS=D.contratos, C=TODOS;
+var D={generado:'2026-12-28',contratos:__C}, TODOS=D.contratos, C=TODOS;
 /* Audiencia elegida: Madrid (por defecto), Barcelona o ambas. El Tribunal Supremo se muestra siempre.
    La elección se recuerda en este dispositivo (localStorage); no se envía a ningún sitio. */
 function sedeDe(c){return c.org==='TS'?null:(c.sede||'Madrid')}
